@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#245446">
+  <meta name="description" content="每天一點練習，把吉他指板上的音名變成直覺。支援離線、自然音與十二音練習。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="指板練習">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>指板日課｜吉他指板音名記憶訓練</title>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="指板日課首頁"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><g stroke="#f7f6ef" stroke-width="1.2"><path d="M12 9v22m5-22v22m6-22v22m5-22v22M9 15h22M9 25h22"/></g><circle cx="23" cy="20" r="3.5" fill="#d4de9c"/></svg><span>指板日課<small>FRETBOARD PRACTICE</small></span></a>
+    <div class="header-actions"><span id="offline-status" class="status-pill">離線準備中</span><button class="text-button" id="install-help">安裝 App <span aria-hidden="true">↗</span></button></div>
+  </header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">每天一點，讓音名成為直覺。</p><h1>認識指板上的每一個音。</h1></div><p class="intro-note">六條弦，十二格。<br>從眼前這一個音開始。</p></div>
+    <nav class="tabs" aria-label="主要頁面"><button id="practice-tab" class="tab active" aria-current="page">音名練習 <span>01</span></button><button id="stats-tab" class="tab">練習統計 <span>02</span></button></nav>
+    <p id="storage-notice" class="notice" role="status" hidden></p>
+    <section id="practice-view" aria-labelledby="practice-tab">
+      <div class="practice-layout">
+        <div class="practice-column">
+          <section class="card exercise">
+            <div class="exercise-top"><span class="eyebrow" id="question-number">練習 001</span><span class="timer" id="timer" aria-label="本題經過時間">0.0 s</span></div>
+            <h2 id="question-title">圓點位置是什麼音？</h2>
+            <p class="question-location" id="question-location"></p>
+            <div class="board-wrap" id="board-wrap"><svg id="fretboard" role="img" aria-label="吉他指板" preserveAspectRatio="xMidYMid meet"></svg></div>
+            <div class="board-caption"><span><i class="legend-dot"></i> 本題位置</span><span id="board-direction">上方為第 1 弦（最細弦）</span></div>
+            <div class="answer-section"><p class="answer-label">選擇音名 <span id="answer-mode">自然音 · 7 個音</span></p><div class="answer-grid" id="answers" aria-label="音名答案"></div></div>
+            <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true"><span class="feedback-copy">看一眼指板，選出你的答案。</span></div>
+            <button class="primary-button next-button" id="next-question" hidden>下一題 <span aria-hidden="true">→</span></button>
+          </section>
+          <div class="session-strip" aria-label="本次練習摘要"><div><span>本次作答</span><strong id="session-count">0 <small>題</small></strong></div><div><span>正確率</span><strong id="session-accuracy">—</strong></div><div><span>平均反應</span><strong id="session-average">—</strong></div><button id="restart" class="text-button">重新開始 <span aria-hidden="true">↺</span></button></div>
+        </div>
+        <aside>
+          <details class="card settings" id="settings-panel" open>
+            <summary><span>練習設定</span><span class="summary-hint">調整你的日課 <span aria-hidden="true">⌄</span></span></summary>
+            <div class="settings-content">
+              <fieldset><legend>音名模式</legend><div class="segmented"><label><input type="radio" name="mode" value="natural" checked><span>自然音</span></label><label><input type="radio" name="mode" value="chromatic"><span>完整十二音</span></label></div><p class="field-note" id="mode-note">從 C、D、E、F、G、A、B 開始。</p></fieldset>
+              <fieldset><legend>練習弦 <button type="button" class="text-button" id="all-strings">全選</button></legend><div class="string-options" id="string-options"></div><p class="field-note" id="string-note" aria-live="polite">可複選，至少保留一條弦。</p></fieldset>
+              <fieldset><legend>格位範圍</legend><div class="range-fields"><label><span class="sr-only">起始格</span><select id="min-fret" aria-label="起始格"></select></label><span>至</span><label><span class="sr-only">結束格</span><select id="max-fret" aria-label="結束格"></select></label></div><div class="range-presets"><button data-range="5">0–5 格</button><button data-range="12">0–12 格</button></div></fieldset>
+              <div class="switch-row"><label for="weak-mode"><strong>錯題加強</strong><small>優先練習答錯、反應較慢的格位</small></label><input id="weak-mode" type="checkbox" role="switch"></div>
+              <div class="switch-row"><label for="timed-mode"><strong>答題計時</strong><small>關閉後不記錄反應時間</small></label><input id="timed-mode" type="checkbox" role="switch" checked></div>
+              <p id="pool-info" class="pool-info"></p>
+            </div>
+          </details>
+          <div class="practice-tip"><span class="tip-icon" aria-hidden="true">♮</span><div><strong>先求熟悉，再求速度。</strong><p>把圓點和音名連在一起，<br>每天練幾題就好。</p></div></div>
+        </aside>
+      </div>
+    </section>
+    <section id="stats-view" aria-labelledby="stats-tab" hidden>
+      <div class="stats-heading"><div><h2>看見每一次進步。</h2><p>所有練習的累積紀錄，保存在這個瀏覽器。</p></div><button class="outline-button" id="back-practice">繼續練習 →</button></div>
+      <div class="stats-cards"><div class="card"><span>累積作答</span><strong id="total-count">0</strong><small>題練習</small></div><div class="card"><span>整體正確率</span><strong id="total-accuracy">—</strong><small id="total-correct">尚未開始作答</small></div><div class="card"><span>平均反應時間</span><strong id="total-average">—</strong><small id="total-timed">僅計入啟用計時的題目</small></div></div>
+      <section class="card heatmap-card"><div class="section-heading"><div><h3>每個格位的表現</h3><p>選取格位，查看正確率與反應時間。</p></div><div class="heatmap-legend"><span><i class="heat-new"></i>未練習</span><span><i class="heat-low"></i>待加強</span><span><i class="heat-high"></i>已熟悉</span></div></div><div class="table-scroll"><table class="heatmap" id="heatmap" aria-label="六條弦與零至十二格的累積表現"></table></div><p class="position-detail" id="position-detail" aria-live="polite">還沒有紀錄？回到練習，從第一個音開始。</p></section>
+      <section class="card weak-card"><div class="section-heading"><div><h3>值得再練一次的格位</h3><p>依錯誤率與平均反應時間排序。</p></div><button class="outline-button" id="practice-weak">開始錯題加強 →</button></div><ol id="weak-list" class="weak-list"></ol><p class="field-note">加強模式仍遵守目前的弦、音名模式與格位範圍；沒有紀錄時會隨機出題。</p></section>
+      <details class="record-details card"><summary>最近作答紀錄 <span class="summary-hint">最近 30 題</span></summary><div class="table-scroll"><table class="record-table"><thead><tr><th>時間</th><th>位置</th><th>你的答案</th><th>正確音名</th><th>結果</th><th>反應</th></tr></thead><tbody id="recent-records"></tbody></table></div></details>
+    </section>
+    <footer><span>指板日課 <span class="footer-divider">/</span> 一次記住一個音。</span><span>標準調弦 E A D G B E <span class="footer-divider">·</span> 紀錄儲存於本機</span></footer>
+  </main>
+  <dialog id="install-dialog" aria-labelledby="install-title"><div class="dialog-header"><h2 id="install-title">把指板日課帶著走。</h2><button class="icon-button" id="close-install" aria-label="關閉安裝說明">×</button></div><p>首次連網開啟，等待頁首顯示「離線可用」，之後就能離線練習。</p><h3>iPhone · Safari</h3><p>點選 Safari 的「分享」→「加入主畫面」。若有「作為網頁 App 打開」，請開啟，接著點「加入」。從主畫面開啟一次，確認顯示「離線可用」。</p><h3>電腦 · Chrome</h3><p>點網址列的安裝圖示，或 Chrome 選單中的安裝選項。</p><button class="primary-button" id="native-install" hidden>安裝指板日課</button><p class="field-note">紀錄依裝置、瀏覽器與網站網址分開保存。清除網站資料、使用私密瀏覽或系統回收資料，都可能讓紀錄消失。</p></dialog>
+  <noscript><p class="notice">請啟用 JavaScript，才能使用指板練習與離線功能。</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
