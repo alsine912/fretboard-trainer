@@ -1,4 +1,5 @@
 import { STRINGS, NOTES, NATURALS, DEFAULT_SETTINGS, pitchAt, positionKey, normalizeSettings, makePool, summarize, weakness, chooseQuestion, validRecord } from './music.js';
+import { initChordTrainer } from './chord-app.js';
 
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'fretboard-practice:v1';
@@ -97,7 +98,7 @@ function answer(pitch) {
   const correct = pitch === current.pitch;
   const record = { string: current.string, fret: current.fret, answer: pitch, ms: settings.timed ? Math.round(elapsed) : null, at: new Date().toISOString() };
   records.push(record); session.push(record); aggregate = summarize(records); save();
-  document.querySelectorAll('.note-button').forEach(button => {
+  $('answers').querySelectorAll('.note-button').forEach(button => {
     const answerPitch = Number(button.dataset.pitch);
     button.disabled = true;
     if (answerPitch === current.pitch) button.classList.add('correct');
@@ -200,12 +201,14 @@ function renderStats() {
 function switchPage(next) {
   pauseClock(); page = next;
   $('practice-view').hidden = page !== 'practice'; $('stats-view').hidden = page !== 'stats';
-  for (const tab of ['practice', 'stats']) {
+  $('chord-view').hidden = page !== 'chord';
+  for (const tab of ['practice', 'stats', 'chord']) {
     $(`${tab}-tab`).classList.toggle('active', page === tab);
     if (page === tab) $(`${tab}-tab`).setAttribute('aria-current', 'page'); else $(`${tab}-tab`).removeAttribute('aria-current');
   }
   if (page === 'stats') renderStats();
-  else { renderBoard(); resumeClock(); }
+  else if (page === 'practice') { renderBoard(); resumeClock(); }
+  document.dispatchEvent(new CustomEvent('practicepagechange', { detail: page }));
 }
 
 load(); aggregate = summarize(records); buildSettings();
@@ -232,6 +235,7 @@ $('next-question').addEventListener('click', () => { if (!answered) return; newQ
 $('restart').addEventListener('click', () => { session = []; updateSession(); newQuestion(); $('feedback').textContent = '已開始新一輪練習；累積紀錄仍保留。'; });
 $('practice-tab').addEventListener('click', () => switchPage('practice'));
 $('stats-tab').addEventListener('click', () => switchPage('stats'));
+$('chord-tab').addEventListener('click', () => switchPage('chord'));
 $('back-practice').addEventListener('click', () => switchPage('practice'));
 $('practice-weak').addEventListener('click', () => { settings.weak = true; settingsChanged(); switchPage('practice'); });
 $('heatmap').addEventListener('click', e => {
@@ -266,4 +270,5 @@ async function prepareOffline() {
     status.textContent = '離線快取未完成'; status.title = '請保持連網並重新整理，再確認離線狀態。';
   }
 }
+initChordTrainer({ isActive: () => page === 'chord' });
 newQuestion(); updateSession(); setInterval(updateTimer, 100); prepareOffline();

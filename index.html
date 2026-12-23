@@ -21,7 +21,7 @@
   </header>
   <main>
     <div class="intro"><div><p class="eyebrow">每天一點，讓音名成為直覺。</p><h1>認識指板上的每一個音。</h1></div><p class="intro-note">六條弦，十二格。<br>從眼前這一個音開始。</p></div>
-    <nav class="tabs" aria-label="主要頁面"><button id="practice-tab" class="tab active" aria-current="page">音名練習 <span>01</span></button><button id="stats-tab" class="tab">練習統計 <span>02</span></button></nav>
+    <nav class="tabs" aria-label="主要頁面"><button id="practice-tab" class="tab active" aria-current="page">音名練習 <span>01</span></button><button id="stats-tab" class="tab">練習統計 <span>02</span></button><button id="chord-tab" class="tab">和弦訓練</button></nav>
     <p id="storage-notice" class="notice" role="status" hidden></p>
     <section id="practice-view" aria-labelledby="practice-tab">
       <div class="practice-layout">
@@ -60,6 +60,48 @@
       <section class="card heatmap-card"><div class="section-heading"><div><h3>每個格位的表現</h3><p>選取格位，查看正確率與反應時間。</p></div><div class="heatmap-legend"><span><i class="heat-new"></i>未練習</span><span><i class="heat-low"></i>待加強</span><span><i class="heat-high"></i>已熟悉</span></div></div><div class="table-scroll"><table class="heatmap" id="heatmap" aria-label="六條弦與零至十二格的累積表現"></table></div><p class="position-detail" id="position-detail" aria-live="polite">還沒有紀錄？回到練習，從第一個音開始。</p></section>
       <section class="card weak-card"><div class="section-heading"><div><h3>值得再練一次的格位</h3><p>依錯誤率與平均反應時間排序。</p></div><button class="outline-button" id="practice-weak">開始錯題加強 →</button></div><ol id="weak-list" class="weak-list"></ol><p class="field-note">加強模式仍遵守目前的弦、音名模式與格位範圍；沒有紀錄時會隨機出題。</p></section>
       <details class="record-details card"><summary>最近作答紀錄 <span class="summary-hint">最近 30 題</span></summary><div class="table-scroll"><table class="record-table"><thead><tr><th>時間</th><th>位置</th><th>你的答案</th><th>正確音名</th><th>結果</th><th>反應</th></tr></thead><tbody id="recent-records"></tbody></table></div></details>
+    </section>
+    <section id="chord-view" aria-labelledby="chord-tab" hidden>
+      <div class="chord-heading"><div><p class="eyebrow">和弦組成音訓練</p><h2>把四個音，連成一個和弦。</h2></div><div class="chord-subnav" aria-label="和弦訓練頁面"><button id="chord-practice-toggle" class="outline-button active" aria-pressed="true">開始練習</button><button id="chord-stats-toggle" class="outline-button" aria-pressed="false">和弦統計</button></div></div>
+      <p id="chord-storage-notice" class="notice" role="status" hidden></p>
+      <div id="chord-practice-view" class="practice-layout">
+        <div class="practice-column">
+          <section class="card exercise chord-exercise" aria-labelledby="chord-prompt">
+            <div class="exercise-top"><span class="eyebrow" id="chord-question-number">和弦練習</span><span class="timer" id="chord-timer" aria-label="和弦本題經過時間">0.0 s</span></div>
+            <h3 id="chord-prompt">選出這個和弦的組成音。</h3>
+            <div class="chord-name-panel"><strong id="chord-name"></strong><p>選出組成音，再確認答案。</p></div>
+            <p class="answer-label">十二個半音 <span id="chord-selection-count" role="status" aria-live="polite"></span></p>
+            <div class="answer-grid chromatic chord-answers" id="chord-answers" aria-label="和弦組成音選項"></div>
+            <p id="chord-selection-hint" class="chord-selection-hint" aria-live="polite">可再次點選，取消已選的音。</p>
+            <button id="chord-submit" class="primary-button chord-submit" disabled>確認答案</button>
+            <section id="chord-result" class="chord-result" aria-label="和弦作答結果" hidden>
+              <p id="chord-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+              <div class="chord-solution"><h4>正確組成音</h4><ul id="chord-tones" class="chord-tone-list"></ul><p><span>音程公式</span><strong id="chord-formula"></strong></p></div>
+              <p id="chord-differences" class="chord-differences"></p>
+            </section>
+            <button id="chord-next" class="primary-button next-button" hidden>下一題</button>
+          </section>
+          <div class="session-strip" aria-label="本次和弦練習摘要"><div><span>和弦作答</span><strong id="chord-session-count">0 <small>題</small></strong></div><div><span>正確率</span><strong id="chord-session-accuracy">—</strong></div><div><span>平均反應</span><strong id="chord-session-average">—</strong></div><button id="chord-restart" class="text-button">重新開始</button></div>
+        </div>
+        <aside>
+          <details id="chord-settings-panel" class="card settings chord-settings" open>
+            <summary><span>和弦練習設定</span><span class="summary-hint">選擇和弦種類</span></summary>
+            <div class="settings-content">
+              <fieldset><legend>和弦種類 <button id="chord-all-types" type="button" class="text-button">全選</button></legend><div id="chord-type-options" class="chord-type-options"></div><p id="chord-type-note" class="field-note" aria-live="polite">可複選，至少保留一種和弦。</p></fieldset>
+              <div class="switch-row"><label for="chord-timed-mode"><strong>答題計時</strong><small>只記錄和弦訓練的反應時間</small></label><input id="chord-timed-mode" type="checkbox" role="switch" checked></div>
+              <p id="chord-pool-info" class="pool-info"></p>
+            </div>
+          </details>
+          <div class="practice-tip"><span class="tip-icon" aria-hidden="true">♭</span><div><strong>先認聲音，再看拼寫。</strong><p>按鈕將升降同音合併。確認後會顯示和弦的正確音名與音程。</p></div></div>
+        </aside>
+      </div>
+      <section id="chord-stats-view" aria-label="和弦累積統計" hidden>
+        <div class="stats-heading"><div><h3>和弦練習的累積成果</h3><p>與指板音名測驗分開保存；四個音全部正確才算答對。</p></div></div>
+        <div class="stats-cards"><div class="card"><span>和弦累積作答</span><strong id="chord-total-count">0</strong><small>題練習</small></div><div class="card"><span>和弦正確率</span><strong id="chord-total-accuracy">—</strong><small id="chord-total-correct">尚無作答紀錄</small></div><div class="card"><span>平均反應時間</span><strong id="chord-total-average">—</strong><small id="chord-total-timed">僅計入啟用計時的題目</small></div></div>
+        <section class="card chord-type-stats"><h3>各種和弦的表現</h3><div class="table-scroll"><table class="record-table"><thead><tr><th>和弦種類</th><th>作答</th><th>答錯</th><th>正確率</th><th>平均反應</th></tr></thead><tbody id="chord-type-stats"></tbody></table></div></section>
+        <section class="card chord-mistakes"><div class="section-heading"><div><h3>錯題紀錄</h3><p id="chord-mistake-count">尚無錯題</p></div></div><ol id="chord-mistake-list" class="chord-mistake-list"></ol></section>
+        <details class="record-details card"><summary>和弦最近作答紀錄 <span class="summary-hint">最近 30 題</span></summary><div class="table-scroll"><table class="record-table"><thead><tr><th>時間</th><th>和弦</th><th>你的選擇</th><th>正確組成音</th><th>結果</th><th>反應</th></tr></thead><tbody id="chord-recent-records"></tbody></table></div></details>
+      </section>
     </section>
     <footer><span>指板日課 <span class="footer-divider">/</span> 一次記住一個音。</span><span>標準調弦 E A D G B E <span class="footer-divider">·</span> 紀錄儲存於本機</span></footer>
   </main>

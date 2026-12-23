@@ -1,8 +1,8 @@
 // Increment VERSION whenever any app-shell file changes. A new worker waits until old tabs close.
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.1.0';
 const PREFIX = `fretboard:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
-const ASSETS = ['./', './index.html', './styles.css', './music.js', './app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const ASSETS = ['./', './index.html', './styles.css', './music.js', './app.js', './chords.js', './chord-app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 const urlOf = path => new URL(path, self.registration.scope).href;
 const SHELL_URLS = new Set(ASSETS.map(urlOf));
 

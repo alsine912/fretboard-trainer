@@ -20,12 +20,16 @@ function worker(scope) {
 }
 for (const scope of ['https://example.github.io/', 'https://example.github.io/fretboard-trainer/']) test(`離線 app shell、路徑與快取隔離：${scope}`, async () => {
   const w = worker(scope); await w.emit('install');
-  assert.equal(w.stored.size, 11);
+  assert.equal(w.stored.size, 13);
   for (const url of w.stored.keys()) { assert.ok(url.startsWith(scope)); await access(new URL(url.slice(scope.length) || 'index.html', root)); }
   const navigation = await w.emit('fetch', { request: { mode: 'navigate', method: 'GET', url: scope + '?from=homescreen' } });
   assert.equal(navigation.cached, scope + 'index.html');
   const script = await w.emit('fetch', { request: { mode: 'cors', method: 'GET', url: scope + 'music.js' } });
   assert.equal(script.cached, scope + 'music.js');
+  for (const name of ['chords.js', 'chord-app.js']) {
+    const chordModule = await w.emit('fetch', { request: { mode: 'cors', method: 'GET', url: scope + name } });
+    assert.equal(chordModule.cached, scope + name);
+  }
   assert.equal(await w.emit('fetch', { request: { mode: 'cors', method: 'GET', url: 'https://third-party.test/app.js' } }), undefined);
   await w.emit('activate'); assert.equal(w.isClaimed(), true);
   assert.deepEqual(w.deleted, [`fretboard:${scope}:old`]);
